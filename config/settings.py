@@ -23,10 +23,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-h@ey^nr40=g8pmc_iu#&)vz6ofz-6dpiu80!(7ofi3k(_=d_(3'
+# En production (Render), SECRET_KEY est fourni par la variable d'environnement
+# du même nom — la valeur ci-dessous ne sert que pour le développement local.
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY", 'django-insecure-h@ey^nr40=g8pmc_iu#&)vz6ofz-6dpiu80!(7ofi3k(_=d_(3'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# En production, mettre DEBUG=False dans les variables d'environnement Render.
+DEBUG = os.environ.get("DEBUG", "True") == "True"
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "192.168.1.222"]
 
@@ -53,6 +58,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -100,12 +106,17 @@ else:
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+# SQLite en développement local (par défaut). En production (Render), la
+# variable d'environnement DATABASE_URL est fournie automatiquement par la
+# base Postgres liée au service et prend le dessus.
+
+import dj_database_url  # noqa: E402
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 
@@ -144,6 +155,12 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 
 # Email
@@ -210,6 +227,12 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:8082",
     "http://192.168.1.222:8005",
 ]
+# En production : URL du frontend déployé (ex. https://crm.iman.ne ou
+# https://mon-app.vercel.app), à fournir via la variable d'environnement
+# CORS_ALLOWED_ORIGINS_EXTRA (liste séparée par des virgules).
+_origines_extra = [o.strip() for o in os.environ.get("CORS_ALLOWED_ORIGINS_EXTRA", "").split(",") if o.strip()]
+CORS_ALLOWED_ORIGINS += _origines_extra
+CSRF_TRUSTED_ORIGINS += _origines_extra
 
 # Notifications push vers l'application mobile (Expo Push, voir crm/push.py).
 # Désactivé pendant les tests ; désactivable par la variable d'environnement
