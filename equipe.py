@@ -19,7 +19,7 @@ django.setup()
 from crm.models import Division, User  # noqa: E402
 
 
-DIVISIONS = ["Direction Générale", "Comptabilité", "Marketing", "Numérique & Innovation", "Vente & Clientèle"]
+DIVISIONS = ["Direction Générale", "Comptabilité", "Marketing", "Numérique & Innovation", "Vente & Clientèle", "Production"]
 
 EMPLOYEES = [
     ("dg@iman.ne", "Bello", "Aboubacar", "DG", "Direction Générale"),
