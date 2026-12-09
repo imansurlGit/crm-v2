@@ -458,20 +458,20 @@ class Command(BaseCommand):
 
     # (titre, [(catégorie, montant)])
     BESOINS = [
-        ("Refonte du site internet", [(PrestationCategorie.DEVELOPPEMENT_WEB, 2_800_000), (PrestationCategorie.CONCEPTION_GRAPHIQUE, 600_000)]),
-        ("Campagne d'affichage nationale", [(PrestationCategorie.CONCEPTION_GRAPHIQUE, 900_000), (PrestationCategorie.IMPRESSION, 4_500_000)]),
-        ("Community management annuel", [(PrestationCategorie.COMMUNITY_MANAGEMENT, 3_600_000)]),
-        ("Spot radio et TV", [(PrestationCategorie.PRODUCTION_AUDIOVISUELLE, 3_200_000)]),
-        ("Rapport annuel et supports imprimés", [(PrestationCategorie.CONCEPTION_GRAPHIQUE, 1_200_000), (PrestationCategorie.IMPRESSION, 1_800_000)]),
-        ("Organisation de la journée portes ouvertes", [(PrestationCategorie.EVENEMENTIEL, 3_500_000), (PrestationCategorie.RELATIONS_PRESSE, 700_000)]),
-        ("Campagne publicitaire réseaux sociaux", [(PrestationCategorie.MARKETING_DIGITAL, 1_900_000), (PrestationCategorie.CONCEPTION_GRAPHIQUE, 450_000)]),
-        ("Identité visuelle et charte graphique", [(PrestationCategorie.CONCEPTION_GRAPHIQUE, 1_500_000)]),
-        ("Habillage du stand au salon", [(PrestationCategorie.IMPRESSION, 2_200_000), (PrestationCategorie.EVENEMENTIEL, 1_300_000)]),
-        ("Conférence de presse et dossier de presse", [(PrestationCategorie.RELATIONS_PRESSE, 950_000), (PrestationCategorie.PRODUCTION_AUDIOVISUELLE, 600_000)]),
-        ("Application mobile de fidélité", [(PrestationCategorie.DEVELOPPEMENT_WEB, 5_600_000)]),
-        ("Kakémonos et signalétique", [(PrestationCategorie.IMPRESSION, 1_100_000)]),
-        ("Film institutionnel", [(PrestationCategorie.PRODUCTION_AUDIOVISUELLE, 4_800_000)]),
-        ("Gala de fin d'année", [(PrestationCategorie.EVENEMENTIEL, 6_200_000), (PrestationCategorie.IMPRESSION, 650_000)]),
+        ("Refonte du site internet", [(PrestationCategorie.DEVELOPPEMENT_WEB, 42_000_000), (PrestationCategorie.CONCEPTION_GRAPHIQUE, 9_000_000)]),
+        ("Campagne d'affichage nationale", [(PrestationCategorie.CONCEPTION_GRAPHIQUE, 14_000_000), (PrestationCategorie.IMPRESSION, 68_000_000)]),
+        ("Community management annuel", [(PrestationCategorie.COMMUNITY_MANAGEMENT, 54_000_000)]),
+        ("Spot radio et TV", [(PrestationCategorie.PRODUCTION_AUDIOVISUELLE, 48_000_000)]),
+        ("Rapport annuel et supports imprimés", [(PrestationCategorie.CONCEPTION_GRAPHIQUE, 18_000_000), (PrestationCategorie.IMPRESSION, 27_000_000)]),
+        ("Organisation de la journée portes ouvertes", [(PrestationCategorie.EVENEMENTIEL, 52_000_000), (PrestationCategorie.RELATIONS_PRESSE, 10_000_000)]),
+        ("Campagne publicitaire réseaux sociaux", [(PrestationCategorie.MARKETING_DIGITAL, 28_000_000), (PrestationCategorie.CONCEPTION_GRAPHIQUE, 7_000_000)]),
+        ("Identité visuelle et charte graphique", [(PrestationCategorie.CONCEPTION_GRAPHIQUE, 22_000_000)]),
+        ("Habillage du stand au salon", [(PrestationCategorie.IMPRESSION, 33_000_000), (PrestationCategorie.EVENEMENTIEL, 19_000_000)]),
+        ("Conférence de presse et dossier de presse", [(PrestationCategorie.RELATIONS_PRESSE, 14_000_000), (PrestationCategorie.PRODUCTION_AUDIOVISUELLE, 9_000_000)]),
+        ("Application mobile de fidélité", [(PrestationCategorie.DEVELOPPEMENT_WEB, 84_000_000)]),
+        ("Kakémonos et signalétique", [(PrestationCategorie.IMPRESSION, 16_000_000)]),
+        ("Film institutionnel", [(PrestationCategorie.PRODUCTION_AUDIOVISUELLE, 72_000_000)]),
+        ("Gala de fin d'année", [(PrestationCategorie.EVENEMENTIEL, 93_000_000), (PrestationCategorie.IMPRESSION, 10_000_000)]),
     ]
 
     ETAPES_EN_COURS = [
@@ -644,7 +644,7 @@ class Command(BaseCommand):
             debut = date(annee, mois, 1)
             with self.le(a(max(debut - timedelta(days=3), date(2025, 1, 1)), "10:00")):
                 total_realise = sum((v["realise"] + v["potentiel"] for v in ca.values()), Decimal("0"))
-                cible = max(int(total_realise * Decimal("1.15") / 500_000 + 1) * 500_000, 15_000_000)
+                cible = max(int(total_realise * Decimal("1.15") / 500_000 + 1) * 500_000, 150_000_000)
                 self.appel(self.dg, "put", "objectifs/fixer/", {"annee": annee, "mois": mois, "montant": cible})
             with self.le(a(max(debut - timedelta(days=2), date(2025, 1, 1)), "11:30")):
                 poids = {"RIS": 40, "RCC": 35, "RCB": 25}

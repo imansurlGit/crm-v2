@@ -66,7 +66,16 @@ def main():
             print(f"  Créé : {email}")
         else:
             print(f"  Mis à jour : {email}")
-    print("\nTerminé.")
+
+    if not User.objects.filter(is_superuser=True).exists():
+        User.objects.create_superuser(
+            email="admin@iman.ne", password="1234", first_name="Admin", last_name="IMAN",
+            role="ADMIN", division=Division.objects.get(name="Direction Générale"),
+        )
+        print("\nSuperutilisateur créé : admin@iman.ne (accès à /admin/, gestion des équipes)")
+    else:
+        print("\nUn superutilisateur existe déjà, aucun créé.")
+    print("Terminé.")
 
 
 if __name__ == "__main__":
