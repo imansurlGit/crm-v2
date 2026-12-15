@@ -2,6 +2,8 @@ import re
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import models
 from django.db.models import Prefetch
 from django.http import FileResponse
@@ -11,7 +13,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework import viewsets
 from rest_framework.decorators import api_view, authentication_classes
 from rest_framework.response import Response
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .models import (
     ActivitePlanning, ActiviteType, AlerteAtelier, AlerteStatut, Contact, ContactStatut, ContactType, Creneau,
@@ -30,13 +32,52 @@ from .serializers import (
     DivisionSerializer, DocumentDossierSerializer, DossierHistoriqueSerializer, DossierSerializer,
     EmailTokenObtainPairSerializer, EvenementSerializer, InteractionSerializer, MessageAtelierSerializer,
     PassationSerializer, PersonneSerializer, PieceJointeAtelierSerializer, PlanningSerializer, PrestationSerializer,
-    ReactionMessageSerializer, TacheSerializer, UserSerializer,
+    ReactionMessageSerializer, TacheSerializer, TokenRefreshAvecClaimsSerializer, UserSerializer,
 )
 
 
 # Authentification
 class EmailTokenObtainPairView(TokenObtainPairView):
     serializer_class = EmailTokenObtainPairSerializer
+
+
+class EmailTokenRefreshView(TokenRefreshView):
+    serializer_class = TokenRefreshAvecClaimsSerializer
+
+
+@api_view(["PATCH"])
+def modifier_mon_profil(request):
+    """PATCH /auth/profil/ — l'utilisateur connecté modifie son propre
+    prénom/nom et/ou sa photo de profil (jamais son rôle ni sa division,
+    réservés à la gestion des équipes). Le front doit ensuite renouveler son
+    jeton (voir EmailTokenRefreshView) pour que le nom/la photo affichés
+    partout se mettent à jour sans attendre la prochaine connexion."""
+    user = request.user
+    for champ in ("first_name", "last_name"):
+        if champ in request.data:
+            setattr(user, champ, request.data[champ])
+    if "profile_picture" in request.FILES:
+        user.profile_picture = request.FILES["profile_picture"]
+    user.save()
+    return Response(UserSerializer(user).data)
+
+
+@api_view(["PUT"])
+def changer_mon_mot_de_passe(request):
+    """PUT /auth/mot-de-passe/ — l'utilisateur connecté change son propre
+    mot de passe (l'ancien est requis)."""
+    user = request.user
+    ancien = request.data.get("ancien") or ""
+    nouveau = request.data.get("nouveau") or ""
+    if not user.check_password(ancien):
+        return Response({"detail": "Mot de passe actuel incorrect."}, status=400)
+    try:
+        validate_password(nouveau, user=user)
+    except DjangoValidationError as exc:
+        return Response({"detail": " ".join(exc.messages)}, status=400)
+    user.set_password(nouveau)
+    user.save()
+    return Response({"detail": "Mot de passe modifié."})
 
 
 # Gestion des users

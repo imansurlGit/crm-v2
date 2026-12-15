@@ -1,7 +1,7 @@
 """Authentification et API."""
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenBlacklistView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenBlacklistView
 
 from .views_finance import finance
 from .views_objectifs import fixer_objectif, objectifs_annee, objectifs_du_mois, repartir_objectif
@@ -11,19 +11,19 @@ from .views_validations import (
 from .views_mobile import creer_contact_mobile, enregistrer_appareil, moi, retirer_appareil, synchro
 from .views_rapports import detail_rapport, lister_rapports, modifier_rapport, preremplir_rapport
 from .views import (
-    DivisionViewSet, EmailTokenObtainPairView, UserViewSet,
+    DivisionViewSet, EmailTokenObtainPairView, EmailTokenRefreshView, UserViewSet,
     affecter_contact, ajouter_note_dossier, ajouter_pieces_jointes, ajouter_suivi_dossier, annuler_evenement,
-    archiver_dossier, chiffre_affaires, creer_contact, creer_dossier, creer_evenement, creer_interaction,
-    creer_interaction_dossier, creer_prestation, creer_prospect_depuis_activite, creer_tache_dossier,
-    creer_tache_libre, definir_personnes,
+    archiver_dossier, changer_mon_mot_de_passe, chiffre_affaires, creer_contact, creer_dossier, creer_evenement,
+    creer_interaction, creer_interaction_dossier, creer_prestation, creer_prospect_depuis_activite,
+    creer_tache_dossier, creer_tache_libre, definir_personnes,
     demander_validation, deposer_document_dossier, detail_contact, detail_dossier, detail_evenement,
     envoyer_message_atelier, fil_atelier, lister_ateliers, lister_contacts, lister_demandes_validation,
     lister_dossiers, lister_evenements, lister_passations_en_attente, lister_taches, marquer_atelier_lu,
-    modifier_activites_planning, modifier_contact, modifier_dossier, modifier_evenement, modifier_prestation,
-    modifier_tache, obtenir_planning, prendre_en_charge_alerte, prendre_en_charge_passation, reaffecter_contact,
-    reaffecter_dossier, reagir_message, realiser_activite_planning, renvoyer_passation, renvoyer_planning,
-    repondre_demande_validation, resoudre_alerte, signaler_alerte, soumettre_planning, supprimer_document_dossier,
-    supprimer_evenement, supprimer_piece_jointe, supprimer_prestation, supprimer_tache,
+    modifier_activites_planning, modifier_contact, modifier_dossier, modifier_evenement, modifier_mon_profil,
+    modifier_prestation, modifier_tache, obtenir_planning, prendre_en_charge_alerte, prendre_en_charge_passation,
+    reaffecter_contact, reaffecter_dossier, reagir_message, realiser_activite_planning, renvoyer_passation,
+    renvoyer_planning, repondre_demande_validation, resoudre_alerte, signaler_alerte, soumettre_planning,
+    supprimer_document_dossier, supprimer_evenement, supprimer_piece_jointe, supprimer_prestation, supprimer_tache,
     telecharger_document_dossier, telecharger_piece_jointe, telecharger_piece_jointe_atelier, transmettre_dossier,
     valider_planning,
 )
@@ -34,9 +34,12 @@ router.register("divisions", DivisionViewSet, basename="division")
 
 urlpatterns = [
     path("auth/token/", EmailTokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("auth/token/refresh/", EmailTokenRefreshView.as_view(), name="token_refresh"),
     # Déconnexion : le refresh token est révoqué (liste noire), il ne peut plus servir.
     path("auth/token/blacklist/", TokenBlacklistView.as_view(), name="token_blacklist"),
+    # Paramètres du compte de l'utilisateur connecté (photo, nom, mot de passe).
+    path("auth/profil/", modifier_mon_profil, name="modifier-mon-profil"),
+    path("auth/mot-de-passe/", changer_mon_mot_de_passe, name="changer-mon-mot-de-passe"),
 
     path("contacts/", lister_contacts, name="contact-lister"),
     path("contacts/creer/", creer_contact, name="contact-creer"),

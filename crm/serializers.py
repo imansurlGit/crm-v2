@@ -1,7 +1,8 @@
 from decimal import Decimal
 
 from rest_framework import serializers
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from .models import (
     ActivitePlanning, AlerteAtelier, Contact, DemandeValidation, DocumentDossier, Dossier, DossierHistorique,
@@ -15,8 +16,7 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
     front sache vers quel dashboard rediriger juste après la connexion."""
 
     @classmethod
-    def get_token(cls, user):
-        token = super().get_token(user)
+    def ajouter_claims(cls, token, user):
         token["role"] = user.role
         token["role_display"] = user.get_role_display() if user.role else None
         token["division"] = user.division.name if user.division else None
@@ -24,7 +24,31 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
         token["last_name"] = user.last_name
         token["profile_picture"] = user.profile_picture.url if user.profile_picture else None
         token["is_superuser"] = user.is_superuser
+
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        cls.ajouter_claims(token, user)
         return token
+
+
+class TokenRefreshAvecClaimsSerializer(TokenRefreshSerializer):
+    """Comme TokenRefreshSerializer, mais recharge rôle/division/nom/photo
+    depuis la base à chaque renouvellement de jeton — sinon une modification
+    de profil (voir /auth/profil/) ou un changement fait par un admin ne se
+    refléterait qu'à la prochaine connexion complète."""
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        refresh = RefreshToken(attrs["refresh"])
+        try:
+            user = User.objects.get(pk=refresh["user_id"])
+        except User.DoesNotExist:
+            return data
+        access = AccessToken(data["access"])
+        EmailTokenObtainPairSerializer.ajouter_claims(access, user)
+        data["access"] = str(access)
+        return data
 
 
 class DivisionSerializer(serializers.ModelSerializer):
